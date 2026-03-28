@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Category Builder Dual Prompt Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #0f0f23;
+      --bg-2: #1a1a3e;
+      --bg-3: #0d0d1f;
+      --accent: #8b5cf6;
+      --accent-2: #c084fc;
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --panel: rgba(255,255,255,0.04);
+      --panel-border: rgba(255,255,255,0.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    }
+    .font-heading { font-family: 'Space Grotesk', sans-serif; }
+    .card-glass {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 50px rgba(0,0,0,0.28);
+    }
+    .field,
+    .multi-select,
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      background: rgba(139, 92, 246, 0.10);
+      color: white;
+      padding: 12px 14px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .field:focus,
+    .multi-select:focus,
+    textarea:focus,
+    input[type="text"]:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+    }
+    .multi-select {
+      min-height: 210px;
+      padding-right: 8px;
+    }
+    .multi-select option {
+      background: #1b1538;
+      color: #fff;
+      padding: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%);
+      box-shadow: 0 8px 26px rgba(139, 92, 246, 0.40);
+      color: white;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: white;
+    }
+    .btn-copy {
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.32);
+      color: #e9d5ff;
+    }
+    .section-title {
+      color: #e9d5ff;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .help-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(192,132,252,0.25);
+      background: rgba(139,92,246,0.10);
+      color: #e9d5ff;
+    }
+    .output-box {
+      min-height: 250px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid rgba(192,132,252,0.22);
+      background: rgba(139, 92, 246, 0.06);
+    }
+    .small-note { color: #cbd5e1; font-size: 12px; }
+    .preset-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(192,132,252,0.20);
+      background: rgba(139,92,246,0.10);
+      color: #f5eefe;
+      transition: all 0.2s ease;
+    }
+    .preset-btn:hover {
+      background: rgba(139,92,246,0.18);
+      border-color: rgba(192,132,252,0.34);
+      transform: translateY(-1px);
+    }
+    .preset-btn span {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-full">
+  <div class="w-full min-h-full px-4 py-8 md:px-8">
+    <div class="max-w-7xl mx-auto">
+      <header class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 mb-4 help-chip">
+          <span>Multi-Select Enabled</span>
+        </div>
+        <h1 id="app-title" class="font-heading text-3xl md:text-5xl font-bold mb-3"><strong>Content Category Builder</strong></h1>
+        <p class="text-slate-300 max-w-3xl mx-auto text-base md:text-lg">Select your options below to generate strategic, platform-social media content</p>
+      </header>
+
+      <section class="card-glass rounded-3xl p-6 md:p-8 mb-8">
+        <h2 class="section-title text-2xl mb-4">How to Use</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-slate-300 text-sm leading-7">
+          <div>Choose one or multiple options in each dropdown. Hold Ctrl on Windows or Command on Mac to select multiple items.</div>
+          <div>Add your own wording in the custom text box under any category, then generate a photo prompt, a video script prompt, or both.</div>
+        </div>
+      </section>
+
+      <section class="card-glass rounded-3xl p-6 md:p-8 mb-8">
+        <h2 class="section-title text-2xl mb-4">Presets</h2>
+        <p class="text-slate-300 text-sm mb-5">Tap a preset to instantly fill the generator with a ready-made content direction, then adjust anything you want.</p>
+        <div id="preset-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mb-6"></div>
+        <div class="flex flex-wrap gap-3 justify-center mb-6">
+          <button id="randomize-btn" class="btn-secondary px-5 py-3 rounded-2xl font-semibold transition-all">Randomizer</button>
+          <button id="clear-btn" class="btn-secondary px-5 py-3 rounded-2xl font-semibold transition-all">Clear All</button>
+          <button id="generate-photo-btn" class="btn-primary px-5 py-3 rounded-2xl font-semibold transition-all">Generate Photo Prompt</button>
+          <button id="generate-video-btn" class="btn-primary px-5 py-3 rounded-2xl font-semibold transition-all">Generate Video Script Prompt</button>
+          <button id="generate-both-btn" class="btn-primary px-5 py-3 rounded-2xl font-semibold transition-all">Generate Both</button>
+          <button id="copy-both-btn" class="btn-copy px-5 py-3 rounded-2xl font-semibold transition-all">Copy Both</button>
+        </div>
+        <p id="status-msg" class="text-center text-sm text-slate-300"></p>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-8" id="controls-grid"></section>
+
+      <section class="card-glass rounded-3xl p-6 md:p-8 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block section-title text-lg mb-3">Custom Topic</label>
+            <input type="text" id="custom-topic" class="field" placeholder="Add the exact topic, campaign, product, offer, or content idea...">
+          </div>
+          <div>
+            <label class="block section-title text-lg mb-3">Extras / Must-Include Details</label>
+            <input type="text" id="extras" class="field" placeholder="Add CTAs, props, offer details, transitions, brand notes, disclaimers, keywords...">
+          </div>
+        </div>
+        <div class="mt-6">
+          <label class="block section-title text-lg mb-3">Negative Prompt</label>
+          <input type="text" id="negative-prompt" class="field" placeholder="Add what to avoid in the photo output...">
+        </div>
+      </section>
+
+      <section class="card-glass rounded-3xl p-6 md:p-8 mb-8">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h2 class="section-title text-xl">Selection Summary</h2>
+          <button class="btn-copy px-4 py-2 rounded-xl text-sm font-semibold" data-copy-target="selection-summary">Copy</button>
+        </div>
+        <div id="selection-summary" class="output-box min-h-[180px]"></div>
+      </section>
+
+      <section class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
+        <div class="card-glass rounded-3xl p-6 md:p-8">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <h2 class="section-title text-xl">Photo Prompt Output</h2>
+            <button class="btn-copy px-4 py-2 rounded-xl text-sm font-semibold" data-copy-target="photo-output">Copy</button>
+          </div>
+          <div id="photo-output" class="output-box"></div>
+        </div>
+        <div class="card-glass rounded-3xl p-6 md:p-8">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <h2 class="section-title text-xl">Video Script Prompt Output</h2>
+            <button class="btn-copy px-4 py-2 rounded-xl text-sm font-semibold" data-copy-target="video-output">Copy</button>
+          </div>
+          <div id="video-output" class="output-box"></div>
+        </div>
+      </section>
+
+      <footer class="text-center text-slate-400 text-sm pb-6">All rights reserved by glamorousgrammyglowup</footer>
+    </div>
+  </div>
+
+  <script>
+    const categoryConfig = [
+      {
+        id: 'platform',
+        label: 'Posting Platform',
+        customPlaceholder: 'Add custom platform wording...',
+        options: [
+          'None','Behance','Discord','Dribbble','Etsy','Facebook','Instagram','Kick','LinkedIn','Medium','Messenger','OnlyFans','Patreon','Pinterest','Reddit','Shopify','Signal','Snapchat','Substack','Telegram','Threads','TikTok','Tumblr','Twitch','Twitter / X','Vimeo','WhatsApp','YouTube','YouTube Shorts','Zoom'
+        ]
+      },
+      {
+        id: 'niche',
+        label: 'Main Niche',
+        customPlaceholder: 'Add custom niche wording...',
+        options: [
+          'None','AI & Automation','Art & Illustration','Beauty','Branding','Business','Coaching','Content Creation','Cooking','Education','Fashion','Finance','Fitness','Food','Gaming','Health & Wellness','Home Decor','Jewelry','Lifestyle','Luxury','Marketing','Motherhood','Music','Parenting','Photography','Real Estate','Skincare','Technology','Travel','Wedding'
+        ]
+      },
+      {
+        id: 'vibe',
+        label: 'Content Vibe',
+        customPlaceholder: 'Add custom vibe wording...',
+        options: [
+          'None','Airy','Artistic','Bold','Calm','Candid','Chic','Clean','Cozy','Dramatic','Dreamy','Edgy','Elegant','Empowering','Fresh','Futuristic','Glossy','Graceful','Gritty','High Energy','Joyful','Luxe','Minimal','Moody','Playful','Polished','Romantic','Soft','Sophisticated','Vibrant'
+        ]
+      },
+      {
+        id: 'contentStyle',
+        label: 'Content Style',
+        customPlaceholder: 'Add custom style wording...',
+        options: [
+          'None','ASMR','Behind the Scenes','B-Roll','Carousel','Cinematic','Collage','Commercial','Documentary','Editorial','Educational','Faceless','First Person','Interview','Lifestyle','Listicle','Mini Vlog','Montage','Narrated','On-Camera','Photo Dump','POV','Product Demo','Reaction','Short Form','Slideshow','Storytime','Talking Head','Testimonial','Tutorial'
+        ]
+      },
+      {
+        id: 'goal',
+        label: 'Content Goal',
+        customPlaceholder: 'Add custom goal wording...',
+        options: [
+          'None','Attract Leads','Boost Awareness','Build Authority','Build Community','Build Trust','Create Buzz','Drive Clicks','Drive Comments','Drive Conversions','Drive DMs','Drive Email Signups','Drive Engagement','Drive Follows','Drive Inquiries','Drive Link Clicks','Drive Reach','Drive Replay Value','Educate','Encourage Shares','Entertain','Generate Sales','Launch a Product','Nurture Audience','Position Premium Value','Promote an Offer','Sell a Service','Show Social Proof','Spark Curiosity','Tell a Brand Story'
+        ]
+      },
+      {
+        id: 'audience',
+        label: 'Target Audience',
+        customPlaceholder: 'Add custom audience wording...',
+        options: [
+          'None','Artists','Beginners','Beauty Lovers','Boss Moms','Brand Owners','Brides','Busy Professionals','Coaches','Collectors','Content Creators','Couples','Designers','Entrepreneurs','Fashion Lovers','Founders','Freelancers','High-End Clients','Homeowners','Luxury Buyers','Moms','New Customers','Parents','Photographers','Product-Based Brands','Service Providers','Shoppers','Small Business Owners','Students','Travel Lovers'
+        ]
+      }
+    ];
+
+    const presets = [
+      {
+        name: 'Beauty Launch',
+        blurb: 'Product drop teaser for beauty lovers',
+        values: {
+          platform: ['Instagram', 'TikTok'],
+          niche: ['Beauty', 'Skincare'],
+          vibe: ['Clean', 'Glossy', 'Polished'],
+          contentStyle: ['Commercial', 'Product Demo', 'Short Form'],
+          goal: ['Boost Awareness', 'Launch a Product'],
+          audience: ['Beauty Lovers', 'New Customers'],
+          customTopic: 'new skincare launch reveal',
+          extras: 'clean CTA, premium product focus, launch energy',
+          negative: 'blurry product, flat lighting, cluttered background'
+        }
+      },
+      {
+        name: 'Boss Brand Promo',
+        blurb: 'Authority-focused service brand content',
+        values: {
+          platform: ['Instagram', 'LinkedIn'],
+          niche: ['Branding', 'Business'],
+          vibe: ['Bold', 'Empowering', 'Sophisticated'],
+          contentStyle: ['Editorial', 'On-Camera', 'Talking Head'],
+          goal: ['Build Authority', 'Generate Sales'],
+          audience: ['Brand Owners', 'Entrepreneurs'],
+          customTopic: 'premium brand strategy offer',
+          extras: 'high-ticket positioning, CTA to inquire, premium visual language',
+          negative: 'cheap-looking graphics, weak contrast, messy composition'
+        }
+      },
+      {
+        name: 'Cozy Lifestyle Reel',
+        blurb: 'Soft lifestyle content with calm energy',
+        values: {
+          platform: ['Instagram', 'YouTube Shorts'],
+          niche: ['Lifestyle', 'Health & Wellness'],
+          vibe: ['Calm', 'Cozy', 'Soft'],
+          contentStyle: ['B-Roll', 'Lifestyle', 'Mini Vlog'],
+          goal: ['Build Community', 'Drive Engagement'],
+          audience: ['Busy Professionals', 'Women'],
+          customTopic: 'cozy slow morning routine',
+          extras: 'natural light, warm details, subtle CTA',
+          negative: 'harsh shadows, noisy visuals, clutter'
+        }
+      },
+      {
+        name: 'Fashion Editorial',
+        blurb: 'Luxury visual direction for fashion content',
+        values: {
+          platform: ['Instagram', 'Pinterest'],
+          niche: ['Fashion', 'Luxury'],
+          vibe: ['Chic', 'Elegant', 'Luxe'],
+          contentStyle: ['Editorial', 'Photo Dump', 'Short Form'],
+          goal: ['Boost Awareness', 'Position Premium Value'],
+          audience: ['Fashion Lovers', 'Luxury Buyers'],
+          customTopic: 'editorial fashion campaign moment',
+          extras: 'luxury styling, strong posing, magazine-worthy finish',
+          negative: 'cheap fabrics, dull tones, awkward posing'
+        }
+      },
+      {
+        name: 'Coach Authority Clip',
+        blurb: 'Expert talking content that builds trust',
+        values: {
+          platform: ['Instagram', 'LinkedIn', 'TikTok'],
+          niche: ['Coaching', 'Business'],
+          vibe: ['Clean', 'Empowering', 'Polished'],
+          contentStyle: ['Educational', 'On-Camera', 'Talking Head'],
+          goal: ['Build Authority', 'Build Trust'],
+          audience: ['Coaches', 'Service Providers'],
+          customTopic: 'why your offer needs stronger positioning',
+          extras: 'clear CTA, concise talking points, authority-based hook',
+          negative: 'rambling script, weak hook, poor framing'
+        }
+      },
+      {
+        name: 'Wedding Vendor Promo',
+        blurb: 'Romantic service content for wedding brands',
+        values: {
+          platform: ['Instagram', 'Pinterest', 'TikTok'],
+          niche: ['Wedding', 'Photography'],
+          vibe: ['Dreamy', 'Elegant', 'Romantic'],
+          contentStyle: ['Behind the Scenes', 'Cinematic', 'Short Form'],
+          goal: ['Attract Leads', 'Build Trust'],
+          audience: ['Brides', 'Couples'],
+          customTopic: 'luxury wedding experience highlight',
+          extras: 'soft transitions, refined details, inquiry CTA',
+          negative: 'stiff posing, flat emotion, low detail'
+        }
+      },
+      {
+        name: 'Food Drop Feature',
+        blurb: 'Scroll-stopping promo for food content',
+        values: {
+          platform: ['Instagram', 'TikTok', 'YouTube Shorts'],
+          niche: ['Food', 'Cooking'],
+          vibe: ['Bold', 'Fresh', 'Vibrant'],
+          contentStyle: ['B-Roll', 'Commercial', 'Product Demo'],
+          goal: ['Drive Engagement', 'Generate Sales'],
+          audience: ['New Customers', 'Shoppers'],
+          customTopic: 'limited-time menu feature',
+          extras: 'mouthwatering close-ups, price mention, fast CTA',
+          negative: 'dry food look, dull color, messy table'
+        }
+      },
+      {
+        name: 'Travel Teaser',
+        blurb: 'Aspirational travel content with story pull',
+        values: {
+          platform: ['Instagram', 'TikTok', 'YouTube'],
+          niche: ['Travel', 'Lifestyle'],
+          vibe: ['Airy', 'Dreamy', 'Vibrant'],
+          contentStyle: ['Cinematic', 'Mini Vlog', 'POV'],
+          goal: ['Boost Awareness', 'Spark Curiosity'],
+          audience: ['Travel Lovers', 'Shoppers'],
+          customTopic: 'dream destination teaser',
+          extras: 'beautiful establishing shots, wanderlust feel, save-worthy CTA',
+          negative: 'shaky footage, dull scenery, flat storytelling'
+        }
+      },
+      {
+        name: 'Real Estate Showcase',
+        blurb: 'Polished property marketing content',
+        values: {
+          platform: ['Instagram', 'Facebook', 'YouTube'],
+          niche: ['Real Estate', 'Luxury'],
+          vibe: ['Clean', 'Polished', 'Sophisticated'],
+          contentStyle: ['B-Roll', 'Cinematic', 'Slideshow'],
+          goal: ['Attract Leads', 'Drive Inquiries'],
+          audience: ['Homeowners', 'Luxury Buyers'],
+          customTopic: 'luxury property walkthrough preview',
+          extras: 'wide room reveals, elegant captions, inquiry CTA',
+          negative: 'dark rooms, warped angles, clutter'
+        }
+      },
+      {
+        name: 'Mom Brand Reel',
+        blurb: 'Warm and relatable motherhood content',
+        values: {
+          platform: ['Instagram', 'Facebook', 'TikTok'],
+          niche: ['Motherhood', 'Parenting'],
+          vibe: ['Candid', 'Cozy', 'Joyful'],
+          contentStyle: ['Lifestyle', 'Mini Vlog', 'Storytime'],
+          goal: ['Build Community', 'Drive Engagement'],
+          audience: ['Boss Moms', 'Moms', 'Parents'],
+          customTopic: 'real-life motherhood moment',
+          extras: 'relatable hook, warmth, supportive CTA',
+          negative: 'overly staged feel, cold tone, weak emotion'
+        }
+      },
+      {
+        name: 'Tech Explainer',
+        blurb: 'Clean educational content for tech topics',
+        values: {
+          platform: ['LinkedIn', 'TikTok', 'YouTube Shorts'],
+          niche: ['AI & Automation', 'Technology'],
+          vibe: ['Clean', 'Fresh', 'Futuristic'],
+          contentStyle: ['Educational', 'Faceless', 'Tutorial'],
+          goal: ['Build Authority', 'Educate'],
+          audience: ['Beginners', 'Entrepreneurs', 'Small Business Owners'],
+          customTopic: 'how AI saves time in content creation',
+          extras: 'simple examples, clear sequence, practical CTA',
+          negative: 'jargon overload, confusing visuals, weak structure'
+        }
+      },
+      {
+        name: 'Jewelry Luxury Ad',
+        blurb: 'Premium product content with rich detail',
+        values: {
+          platform: ['Instagram', 'Pinterest'],
+          niche: ['Jewelry', 'Luxury'],
+          vibe: ['Elegant', 'Glossy', 'Luxe'],
+          contentStyle: ['Commercial', 'Editorial', 'Product Demo'],
+          goal: ['Generate Sales', 'Position Premium Value'],
+          audience: ['Collectors', 'Luxury Buyers'],
+          customTopic: 'signature jewelry collection spotlight',
+          extras: 'macro detail, sparkle highlights, premium CTA',
+          negative: 'scratches, dull shine, cheap presentation'
+        }
+      },
+      {
+        name: 'Content Creator Promo',
+        blurb: 'Personal brand content for creators',
+        values: {
+          platform: ['Instagram', 'TikTok', 'Threads'],
+          niche: ['Content Creation', 'Marketing'],
+          vibe: ['Bold', 'Empowering', 'High Energy'],
+          contentStyle: ['On-Camera', 'Reaction', 'Short Form'],
+          goal: ['Drive Follows', 'Drive Engagement'],
+          audience: ['Content Creators', 'Freelancers'],
+          customTopic: 'content strategy tip that changes everything',
+          extras: 'strong hook, fast pacing, save/share CTA',
+          negative: 'low energy, weak retention, cluttered frame'
+        }
+      },
+      {
+        name: 'Photography Showcase',
+        blurb: 'Portfolio-style content for photographers',
+        values: {
+          platform: ['Instagram', 'Behance', 'Pinterest'],
+          niche: ['Photography', 'Art & Illustration'],
+          vibe: ['Artistic', 'Dreamy', 'Sophisticated'],
+          contentStyle: ['Carousel', 'Editorial', 'Photo Dump'],
+          goal: ['Build Authority', 'Show Social Proof'],
+          audience: ['Artists', 'Photographers', 'Brand Owners'],
+          customTopic: 'signature portfolio showcase',
+          extras: 'before-and-after flow, visual consistency, booking CTA',
+          negative: 'flat editing, inconsistent color, weak curation'
+        }
+      },
+      {
+        name: 'Service Offer Push',
+        blurb: 'Direct-response content for sales',
+        values: {
+          platform: ['Instagram', 'Facebook', 'TikTok'],
+          niche: ['Business', 'Marketing'],
+          vibe: ['Bold', 'Clean', 'Polished'],
+          contentStyle: ['Commercial', 'Educational', 'On-Camera'],
+          goal: ['Drive Conversions', 'Sell a Service'],
+          audience: ['Entrepreneurs', 'Service Providers', 'Small Business Owners'],
+          customTopic: 'limited-time service offer',
+          extras: 'urgent CTA, value points, offer clarity',
+          negative: 'vague messaging, low urgency, bland visuals'
+        }
+      }
+    ];
+
+    const randomTopicIdeas = [
+      'behind-the-scenes launch moment',
+      'brand refresh reveal',
+      'cozy morning routine feature',
+      'editorial campaign teaser',
+      'exclusive product drop',
+      'luxury client experience',
+      'seasonal offer spotlight',
+      'signature service transformation'
+    ];
+
+    function createPresetButtons() {
+      const presetGrid = document.getElementById('preset-grid');
+      presetGrid.innerHTML = presets.map((preset, index) => `
+        <button class="preset-btn" type="button" data-preset-index="${index}">
+          <strong>${preset.name}</strong>
+          <span>${preset.blurb}</span>
+        </button>
+      `).join('');
+    }
+
+    function applyPresetSelections(selectId, values) {
+      const select = document.getElementById(selectId);
+      Array.from(select.options).forEach(option => {
+        option.selected = values.includes(option.value);
+      });
+      if (!values || !values.length) {
+        select.options[0].selected = true;
+      }
+    }
+
+    function applyPreset(index) {
+      const preset = presets[index];
+      if (!preset) return;
+      categoryConfig.forEach(category => {
+        applyPresetSelections(category.id, preset.values[category.id] || []);
+        document.getElementById(`${category.id}-custom`).value = '';
+      });
+      document.getElementById('custom-topic').value = preset.values.customTopic || '';
+      document.getElementById('extras').value = preset.values.extras || '';
+      document.getElementById('negative-prompt').value = preset.values.negative || '';
+      writeOutputs({ photo: true, video: true });
+      setStatus(`Applied preset: ${preset.name}`);
+    }
+
+    function createControlCard(category) {
+      return `
+        <div class="card-glass rounded-3xl p-5">
+          <label class="block section-title text-lg mb-3">${category.label}</label>
+          <select id="${category.id}" class="multi-select" multiple size="10"></select>
+          <p class="small-note mt-2">30 options total. First option is None. Remaining options are alphabetized.</p>
+          <input type="text" id="${category.id}-custom" class="mt-3 field" placeholder="${category.customPlaceholder}">
+        </div>
+      `;
+    }
+
+    function populateControls() {
+      const grid = document.getElementById('controls-grid');
+      grid.innerHTML = categoryConfig.map(createControlCard).join('');
+
+      categoryConfig.forEach(category => {
+        const select = document.getElementById(category.id);
+        category.options.forEach((optionText, index) => {
+          const option = document.createElement('option');
+          option.value = optionText;
+          option.textContent = optionText;
+          if (index === 0) option.selected = true;
+          select.appendChild(option);
+        });
+      });
+    }
+
+    function getSelectedValues(selectId) {
+      const select = document.getElementById(selectId);
+      const values = Array.from(select.selectedOptions).map(option => option.value).filter(v => v !== 'None');
+      return values;
+    }
+
+    function getCategoryText(categoryId) {
+      const selected = getSelectedValues(categoryId);
+      const custom = document.getElementById(`${categoryId}-custom`).value.trim();
+      if (custom) selected.push(custom);
+      return selected.length ? selected.join(', ') : 'none specified';
+    }
+
+    function getTopicText() {
+      const customTopic = document.getElementById('custom-topic').value.trim();
+      if (customTopic) return customTopic;
+      const nicheText = getCategoryText('niche');
+      const goalText = getCategoryText('goal');
+      return `${nicheText} with a focus on ${goalText}`;
+    }
+
+    function getExtrasText() {
+      const extras = document.getElementById('extras').value.trim();
+      return extras || 'none specified';
+    }
+
+    function getNegativePromptText() {
+      const negative = document.getElementById('negative-prompt').value.trim();
+      return negative || 'none specified';
+    }
+
+    function generateSelectionSummary() {
+      const summary = [
+        `Posting Platform: ${getCategoryText('platform')}`,
+        `Main Niche: ${getCategoryText('niche')}`,
+        `Content Vibe: ${getCategoryText('vibe')}`,
+        `Content Style: ${getCategoryText('contentStyle')}`,
+        `Content Goal: ${getCategoryText('goal')}`,
+        `Target Audience: ${getCategoryText('audience')}`,
+        `Custom Topic: ${getTopicText()}`,
+        `Extras / Must-Include Details: ${getExtrasText()}`,
+        `Negative Prompt: ${getNegativePromptText()}`
+      ];
+      return summary.join('\n');
+    }
+
+    function generatePhotoPrompt() {
+      const platform = getCategoryText('platform');
+      const niche = getCategoryText('niche');
+      const vibe = getCategoryText('vibe');
+      const contentStyle = getCategoryText('contentStyle');
+      const goal = getCategoryText('goal');
+      const audience = getCategoryText('audience');
+      const topic = getTopicText();
+      const extras = getExtrasText();
+      const negative = getNegativePromptText();
+
+      return [
+        `SUBJECT: ${topic}`,
+        `ENVIRONMENT / PLATFORM FIT: Designed for ${platform} with a strong ${niche} focus and platform-aware styling.`,
+        `STYLE: ${contentStyle}`,
+        `VIBE / MOOD: ${vibe}`,
+        `AUDIENCE INTENT: Created to ${goal} for ${audience}.`,
+        `PHOTO PROMPT: Create a high-quality, scroll-stopping social media image centered on ${topic}. The image should reflect ${niche} with a ${vibe} mood and a ${contentStyle} visual approach. Use polished composition, premium lighting, refined styling, strong focal hierarchy, realistic detail, dimensional depth, clean background control, and a branded platform-ready finish. Include these must-have details: ${extras}.`,
+        `NEGATIVE PROMPT: ${negative}`
+      ].join('\n\n');
+    }
+
+    function generateVideoPrompt() {
+      const platform = getCategoryText('platform');
+      const niche = getCategoryText('niche');
+      const vibe = getCategoryText('vibe');
+      const contentStyle = getCategoryText('contentStyle');
+      const goal = getCategoryText('goal');
+      const audience = getCategoryText('audience');
+      const topic = getTopicText();
+      const extras = getExtrasText();
+
+      return [
+        `TOPIC: ${topic}`,
+        `FORMAT: ${contentStyle} content for ${platform}`,
+        `AUDIENCE: ${audience}`,
+        `GOAL: ${goal}`,
+        `HOOK: Open with a strong attention-grabbing first line about ${topic} that instantly speaks to ${audience}.`,
+        `SCENE DIRECTION: Keep the visuals rooted in ${niche} with a ${vibe} mood. Show clear, platform-ready moments, visual cues, or talking-camera beats that match ${contentStyle}.`,
+        `MAIN TALKING POINTS / SEQUENCE: Introduce ${topic}, explain the most important value or transformation, highlight specifics that support ${goal}, and weave in these must-include details: ${extras}.`,
+        `CALL TO ACTION: End with a clear CTA that encourages ${audience} to take the next step in a way that supports ${goal}.`,
+        `VIDEO SCRIPT PROMPT: Write a short-form social media video script using the structure above. Keep it engaging, easy to follow, visually descriptive, and optimized for retention.`
+      ].join('\n\n');
+    }
+
+    function setStatus(message) {
+      document.getElementById('status-msg').textContent = message;
+    }
+
+    function writeOutputs({ photo = false, video = false } = {}) {
+      document.getElementById('selection-summary').textContent = generateSelectionSummary();
+      if (photo) {
+        document.getElementById('photo-output').textContent = generatePhotoPrompt();
+      }
+      if (video) {
+        document.getElementById('video-output').textContent = generateVideoPrompt();
+      }
+      if (photo && video) setStatus('Generated both outputs.');
+      else if (photo) setStatus('Generated photo prompt.');
+      else if (video) setStatus('Generated video script prompt.');
+    }
+
+    function clearSelections(select) {
+      Array.from(select.options).forEach((option, index) => {
+        option.selected = index === 0;
+      });
+    }
+
+    function clearAll() {
+      categoryConfig.forEach(category => {
+        clearSelections(document.getElementById(category.id));
+        document.getElementById(`${category.id}-custom`).value = '';
+      });
+      document.getElementById('custom-topic').value = '';
+      document.getElementById('extras').value = '';
+      document.getElementById('negative-prompt').value = '';
+      document.getElementById('selection-summary').textContent = '';
+      document.getElementById('photo-output').textContent = '';
+      document.getElementById('video-output').textContent = '';
+      setStatus('Cleared all selections and outputs.');
+    }
+
+    function chooseRandomOptions(select, min = 1, max = 3) {
+      const options = Array.from(select.options).slice(1);
+      Array.from(select.options).forEach(option => option.selected = false);
+      const count = Math.floor(Math.random() * (max - min + 1)) + min;
+      const shuffled = [...options].sort(() => Math.random() - 0.5).slice(0, count);
+      shuffled.forEach(option => option.selected = true);
+    }
+
+    function randomizeAll() {
+      categoryConfig.forEach(category => {
+        const select = document.getElementById(category.id);
+        chooseRandomOptions(select, 1, 3);
+        document.getElementById(`${category.id}-custom`).value = Math.random() > 0.65 ? randomTopicIdeas[Math.floor(Math.random() * randomTopicIdeas.length)] : '';
+      });
+      document.getElementById('custom-topic').value = randomTopicIdeas[Math.floor(Math.random() * randomTopicIdeas.length)];
+      document.getElementById('extras').value = 'clear CTA, polished brand feel, scroll-stopping first impression';
+      document.getElementById('negative-prompt').value = 'blurry details, cluttered background, poor lighting, low quality';
+      writeOutputs({ photo: true, video: true });
+      setStatus('Randomized selections and generated both outputs.');
+    }
+
+    async function copyText(text, button) {
+      if (!text.trim()) {
+        setStatus('There is nothing to copy yet.');
+        return;
+      }
+
+      const showCopiedState = () => {
+        if (!button) return;
+        const original = button.textContent;
+        button.textContent = 'Copied!';
+        setTimeout(() => { button.textContent = original; }, 1200);
+      };
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showCopiedState();
+          setStatus('Copied to clipboard.');
+          return;
+        }
+      } catch (error) {
+      }
+
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        helper.style.pointerEvents = 'none';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.focus();
+        helper.select();
+        helper.setSelectionRange(0, helper.value.length);
+        const success = document.execCommand('copy');
+        document.body.removeChild(helper);
+
+        if (success) {
+          showCopiedState();
+          setStatus('Copied to clipboard.');
+        } else {
+          setStatus('Copy failed in this browser.');
+        }
+      } catch (error) {
+        setStatus('Copy failed in this browser.');
+      }
+    }
+
+    document.getElementById('randomize-btn').addEventListener('click', randomizeAll);
+    document.getElementById('clear-btn').addEventListener('click', clearAll);
+    document.getElementById('generate-photo-btn').addEventListener('click', () => writeOutputs({ photo: true }));
+    document.getElementById('generate-video-btn').addEventListener('click', () => writeOutputs({ video: true }));
+    document.getElementById('generate-both-btn').addEventListener('click', () => writeOutputs({ photo: true, video: true }));
+    document.getElementById('copy-both-btn').addEventListener('click', function () {
+      const photo = document.getElementById('photo-output').textContent;
+      const video = document.getElementById('video-output').textContent;
+      copyText(`PHOTO PROMPT:\n${photo}\n\nVIDEO SCRIPT PROMPT:\n${video}`, this);
+    });
+
+    document.addEventListener('click', function (event) {
+      const presetButton = event.target.closest('[data-preset-index]');
+      if (presetButton) {
+        applyPreset(Number(presetButton.getAttribute('data-preset-index')));
+        return;
+      }
+
+      const button = event.target.closest('[data-copy-target]');
+      if (!button) return;
+      const target = document.getElementById(button.getAttribute('data-copy-target'));
+      copyText(target.textContent, button);
+    });
+
+    populateControls();
+    createPresetButtons();
+  </script>
+</body>
+</html>
